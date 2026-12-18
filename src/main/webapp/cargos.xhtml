@@ -1,0 +1,209 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE html>
+<html xmlns="http://www.w3.org/1999/xhtml"
+      xmlns:h="jakarta.faces.html"
+      xmlns:ui="jakarta.faces.facelets"
+      xmlns:f="jakarta.faces.core"
+      xmlns:a="jakarta.faces.passthrough">
+
+    <f:metadata>
+        <f:viewAction action="#{loginController.verificarSesion}" />
+    </f:metadata>
+
+    <h:head>
+        <meta charset="UTF-8" />
+        <meta name="viewport" content="width=device-width, initial-scale=1" />
+        <title>Gestión de cargos - SIGH</title>
+        <link rel="icon" type="image/svg+xml" href="#{resource['img:favicon.svg']}" />
+        <h:outputStylesheet library="css" name="styles.css" />
+    </h:head>
+
+    <h:body>
+
+        <div class="encabezado">
+            <div class="marca">
+                <ui:include src="/WEB-INF/includes/logo.xhtml" />
+                <div class="marca-texto">
+                    <span class="marca-nombre">SIGH</span>
+                    <span class="marca-sub">Sistema Integral de Gestión Hospitalaria</span>
+                </div>
+            </div>
+        </div>
+
+        <div class="franja">
+            <span>Administración hospitalaria</span>
+            <h:link value="Volver al inicio" outcome="/inicio" styleClass="boton boton-franja" />
+        </div>
+
+        <div class="contenido contenido-crud">
+            <div class="crud">
+                <div class="crud-cabecera">
+                    <h1>Gestión de cargos</h1>
+                    <p>Registre los cargos del hospital y asígnelos a un departamento.</p>
+                </div>
+
+                <h:messages styleClass="mensajes" errorClass="msg-error" infoClass="msg-info"
+                            rendered="#{empty cargoController.edicion}" />
+
+                <div class="crud-grid">
+                    <!-- REGISTRAR -->
+                    <div class="panel">
+                        <h2 class="panel-titulo">Nuevo cargo</h2>
+
+                        <h:form id="formNuevo">
+                            <h:panelGroup layout="block" styleClass="campo">
+                                <h:outputLabel for="codigo" value="Código (3 caracteres)" />
+                                <h:inputText id="codigo"
+                                             value="#{cargoController.nuevo.codigo}"
+                                             maxlength="3"
+                                             required="true"
+                                             requiredMessage="Ingrese el código del cargo." />
+                            </h:panelGroup>
+
+                            <h:panelGroup layout="block" styleClass="campo">
+                                <h:outputLabel for="descripcion" value="Nombre o descripción" />
+                                <h:inputText id="descripcion"
+                                             value="#{cargoController.nuevo.descripcion}"
+                                             maxlength="50"
+                                             required="true"
+                                             requiredMessage="Ingrese la descripción del cargo." />
+                            </h:panelGroup>
+
+                            <h:panelGroup layout="block" styleClass="campo">
+                                <h:outputLabel for="departamento" value="Departamento" />
+                                <h:selectOneMenu id="departamento"
+                                                 value="#{cargoController.nuevo.codigoDepartamento}"
+                                                 required="true"
+                                                 requiredMessage="Seleccione un departamento de la lista.">
+                                    <f:selectItem itemLabel="-- Seleccione un departamento --"
+                                                  itemValue="" noSelectionOption="true" />
+                                    <f:selectItems value="#{cargoController.departamentos}" var="d"
+                                                   itemValue="#{d.codigo}"
+                                                   itemLabel="#{d.codigo} - #{d.descripcion}" />
+                                </h:selectOneMenu>
+                            </h:panelGroup>
+
+                            <h:panelGroup layout="block" rendered="#{empty cargoController.departamentos}">
+                                <ul class="mensajes"><li>Aún no hay departamentos registrados.</li></ul>
+                            </h:panelGroup>
+
+                            <div class="acciones-form">
+                                <h:commandButton value="Registrar cargo"
+                                                 styleClass="boton boton-auto"
+                                                 disabled="#{empty cargoController.departamentos}"
+                                                 action="#{cargoController.registrar}" />
+                                <h:commandButton value="Limpiar"
+                                                 styleClass="boton boton-secundario"
+                                                 immediate="true"
+                                                 action="#{cargoController.reiniciar}" />
+                            </div>
+                        </h:form>
+                    </div>
+
+                    <!-- CONSULTAR, MODIFICAR Y ELIMINAR -->
+                    <div class="panel">
+                        <h2 class="panel-titulo">Cargos registrados (#{cargoController.lista.size()})</h2>
+
+                        <h:panelGroup layout="block" rendered="#{empty cargoController.lista}">
+                            <span class="sin-datos">Aún no hay cargos.</span>
+                        </h:panelGroup>
+
+                        <h:panelGroup layout="block" rendered="#{not empty cargoController.lista}">
+                            <div class="buscador">
+                                <input id="buscador" type="search" placeholder="Código, cargo o departamento"
+                                       autocomplete="off" aria-label="Buscar cargo" />
+                            </div>
+
+                            <h:form id="formTabla">
+                                <div class="tabla-contenedor">
+                                    <h:dataTable value="#{cargoController.lista}" var="c"
+                                                 styleClass="tabla"
+                                                 columnClasses="col-codigo,col-descripcion,col-departamento,col-acciones">
+                                        <h:column>
+                                            <f:facet name="header">Código</f:facet>
+                                            <h:outputText value="#{c.codigo}" />
+                                        </h:column>
+                                        <h:column>
+                                            <f:facet name="header">Cargo</f:facet>
+                                            <h:outputText value="#{c.descripcion}" />
+                                        </h:column>
+                                        <h:column>
+                                            <f:facet name="header">Departamento</f:facet>
+                                            <h:outputText value="#{c.codigoDepartamento} - #{cargoController.nombreDepartamento(c.codigoDepartamento)}" />
+                                        </h:column>
+                                        <h:column>
+                                            <f:facet name="header">Acciones</f:facet>
+                                            <h:commandButton value="Editar" styleClass="btn-tabla"
+                                                             action="#{cargoController.editar(c)}" />
+                                            <h:commandButton value="Eliminar" styleClass="btn-tabla btn-peligro"
+                                                             a:data-codigo="#{c.codigo}"
+                                                             onclick="return confirm('¿Eliminar el cargo ' + this.dataset.codigo + '? Esta acción no se puede deshacer.');"
+                                                             action="#{cargoController.eliminar(c)}" />
+                                        </h:column>
+                                    </h:dataTable>
+                                </div>
+                            </h:form>
+
+                            <span id="sinResultados" class="sin-datos oculto">No hay cargos que coincidan con la búsqueda.</span>
+                        </h:panelGroup>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- VENTANA DE MODIFICACIÓN -->
+        <h:panelGroup layout="block" styleClass="modal-fondo"
+                      rendered="#{not empty cargoController.edicion}">
+            <div class="modal" role="dialog" aria-modal="true" aria-labelledby="tituloEdicion">
+                <h2 id="tituloEdicion">Modificar cargo</h2>
+                <p class="modal-sub">El código no se puede cambiar.</p>
+
+                <h:messages styleClass="mensajes" errorClass="msg-error" infoClass="msg-info" />
+
+                <h:form id="formEditar">
+                    <h:panelGroup layout="block" styleClass="campo">
+                        <h:outputLabel for="codigo" value="Código" />
+                        <h:inputText id="codigo" value="#{cargoController.edicion.codigo}"
+                                     readonly="true" styleClass="solo-lectura" />
+                    </h:panelGroup>
+
+                    <h:panelGroup layout="block" styleClass="campo">
+                        <h:outputLabel for="descripcion" value="Nombre o descripción" />
+                        <h:inputText id="descripcion"
+                                     value="#{cargoController.edicion.descripcion}"
+                                     maxlength="50"
+                                     required="true"
+                                     requiredMessage="Ingrese la descripción del cargo." />
+                    </h:panelGroup>
+
+                    <h:panelGroup layout="block" styleClass="campo">
+                        <h:outputLabel for="departamento" value="Departamento" />
+                        <h:selectOneMenu id="departamento"
+                                         value="#{cargoController.edicion.codigoDepartamento}"
+                                         required="true"
+                                         requiredMessage="Seleccione un departamento de la lista.">
+                            <f:selectItem itemLabel="-- Seleccione un departamento --"
+                                          itemValue="" noSelectionOption="true" />
+                            <f:selectItems value="#{cargoController.departamentos}" var="d"
+                                           itemValue="#{d.codigo}"
+                                           itemLabel="#{d.codigo} - #{d.descripcion}" />
+                        </h:selectOneMenu>
+                    </h:panelGroup>
+
+                    <div class="acciones-form">
+                        <h:commandButton value="Guardar cambios" styleClass="boton boton-auto"
+                                         action="#{cargoController.actualizar}" />
+                        <h:commandButton value="Cancelar" styleClass="boton boton-secundario"
+                                         immediate="true"
+                                         action="#{cargoController.reiniciar}" />
+                    </div>
+                </h:form>
+            </div>
+        </h:panelGroup>
+
+        <div class="pie">SIGH · Grupo SIGH_GR04</div>
+
+        <h:outputScript library="js" name="buscador.js" />
+
+    </h:body>
+</html>

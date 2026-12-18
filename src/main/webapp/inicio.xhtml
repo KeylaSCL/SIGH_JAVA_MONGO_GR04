@@ -44,6 +44,20 @@
                     <h:outputText value="#{sessionScope.usuarioAutenticado}" styleClass="valor" />
                 </h:panelGroup>
 
+                <div class="seccion-datos">
+                    <h2 class="seccion-titulo">Módulos</h2>
+                    <div class="grupo-modulos">
+                        <h:link outcome="/departamentos" styleClass="modulo-tarjeta">
+                            <strong>Departamentos</strong>
+                            <span class="modulo-desc">Registrar, consultar, modificar y eliminar departamentos.</span>
+                        </h:link>
+                        <h:link outcome="/cargos" styleClass="modulo-tarjeta">
+                            <strong>Cargos</strong>
+                            <span class="modulo-desc">Registrar, consultar, modificar y eliminar cargos.</span>
+                        </h:link>
+                    </div>
+                </div>
+
                 <h:form>
                     <h:commandButton value="Cerrar sesión"
                                      styleClass="boton"
